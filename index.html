@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sure Diagnostics — PriceIQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --sd-navy:#0D2456;--sd-orange:#E8520A;--sd-orange2:#FF6B2B;--sd-orange3:#FF8C57;
+  --bg:#060E1F;--surface:#0B1526;--surface2:#0F1D35;--surface3:#162444;--surface4:#1C2E56;
+  --ink:#EEF2FA;--ink2:#B8C4DC;--ink3:#6E82A8;--ink4:#3A4E70;
+  --border:#1A2B4A;--border2:#223360;--border3:#2E4478;
+  --green:#22C55E;--green-bg:rgba(34,197,94,.1);--red:#F87171;--red-bg:rgba(248,113,113,.1);
+  --amber:#F5A623;--amber-bg:rgba(245,166,35,.1);--orange-bg:rgba(232,82,10,.12);
+  --r:6px;--rmd:8px;--rlg:12px;--shadow:0 2px 8px rgba(0,0,0,.5);--shadow-md:0 8px 32px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.55;min-height:100vh}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:3px}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;height:58px;background:var(--sd-navy);border-bottom:1px solid rgba(232,82,10,.25);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:300;box-shadow:0 2px 20px rgba(6,14,31,.8)}
+.logo-wrap{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.logo-circle{width:34px;height:34px;background:linear-gradient(135deg,var(--sd-orange),var(--sd-orange2));border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:13px;color:#fff}
+.logo-text{display:flex;flex-direction:column;line-height:1.1}
+.logo-name{font-size:14px;font-weight:700;color:var(--ink)}
+.logo-name span{color:var(--sd-orange2)}
+.logo-sub{font-size:9px;font-weight:600;color:var(--ink3);letter-spacing:.5px;margin-top:1px}
+.divider-v{width:1px;height:22px;background:var(--border2);flex-shrink:0}
+.topbar-center{flex:1;display:flex;align-items:center;justify-content:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.topbar-center::-webkit-scrollbar{display:none}
+.tab-pill{padding:5px 12px;font-size:11px;font-weight:500;border-radius:99px;border:1px solid transparent;cursor:pointer;background:none;color:var(--ink3);transition:all .15s;font-family:'Sora',sans-serif;white-space:nowrap;flex-shrink:0}
+.tab-pill:hover{background:var(--surface3);color:var(--ink)}
+.tab-pill.active{background:var(--sd-orange);color:#fff;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.live-chip{display:inline-flex;align-items:center;gap:4px;background:var(--surface3);border:1px solid var(--border2);border-radius:99px;padding:3px 9px;font-size:10px;color:var(--ink3);font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+.live-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:4px;color:var(--ink);font-size:20px}
+
+/* MOBILE NAV */
+.mobile-nav{display:none;position:fixed;top:58px;left:0;right:0;background:var(--sd-navy);border-bottom:1px solid rgba(232,82,10,.2);z-index:299;padding:8px 12px;flex-direction:column;gap:4px}
+.mobile-nav.open{display:flex}
+.mobile-tab{padding:9px 14px;font-size:13px;font-weight:500;border-radius:var(--r);border:none;cursor:pointer;background:none;color:var(--ink3);transition:all .15s;font-family:'Sora',sans-serif;text-align:left}
+.mobile-tab:hover{background:var(--surface3);color:var(--ink)}
+.mobile-tab.active{background:var(--sd-orange);color:#fff;font-weight:600}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;font-size:11.5px;font-weight:500;border-radius:var(--r);border:1px solid var(--border2);background:var(--surface3);color:var(--ink2);cursor:pointer;transition:all .15s;font-family:'Sora',sans-serif;white-space:nowrap}
+.btn:hover{background:var(--surface4);border-color:var(--border3);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--sd-orange);color:#fff;border-color:var(--sd-orange);font-weight:600}
+.btn-primary:hover{background:var(--sd-orange2);border-color:var(--sd-orange2);color:#fff}
+.btn-ghost{border-color:transparent;background:transparent}
+.btn-ghost:hover{background:var(--surface3)}
+.btn-green{background:var(--green-bg);color:var(--green);border-color:rgba(34,197,94,.25)}
+.btn-green:hover{background:var(--green);color:#fff}
+.btn-amber{background:var(--amber-bg);color:var(--amber);border-color:rgba(245,166,35,.3)}
+.btn-amber:hover{background:var(--amber);color:#0D1117}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-xs{padding:2px 7px;font-size:10.5px}
+
+/* SHELL */
+.shell{margin-top:58px;min-height:calc(100vh - 58px)}
+.main-content{padding:18px 20px;max-width:1400px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+.page-header{margin-bottom:18px}
+.page-title{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:3px;letter-spacing:-.3px}
+.page-sub{font-size:11.5px;color:var(--ink3);line-height:1.6}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.card-title{font-size:12.5px;font-weight:600;color:var(--ink)}
+.card-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* METRICS */
+.metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--rmd);padding:14px 15px;position:relative;overflow:hidden}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--sd-orange),var(--sd-orange3));opacity:.65}
+.metric-label{font-size:9.5px;color:var(--ink3);margin-bottom:5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.metric-value{font-size:21px;font-weight:700;color:var(--ink)}
+.metric-sub{font-size:10px;color:var(--ink3);margin-top:3px}
+.mv-orange{color:var(--sd-orange2)}.mv-green{color:var(--green)}.mv-red{color:var(--red)}.mv-amber{color:var(--amber)}
+
+/* TABLES */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-size:9.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;padding:7px 10px;border-bottom:1px solid var(--border2);background:var(--surface2);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--ink2)}
+tr:hover td{background:var(--surface2)}
+tr:last-child td{border-bottom:none}
+.td-r{text-align:right}.td-c{text-align:center}
+.alt tr:nth-child(even) td{background:rgba(255,255,255,.01)}
+
+/* TAGS */
+.tag{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.3px}
+.tg{background:var(--green-bg);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.tr{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,113,113,.25)}
+.toa{background:var(--orange-bg);color:var(--sd-orange3);border:1px solid rgba(232,82,10,.3)}
+.tamb{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(245,166,35,.25)}
+.tgy{background:var(--surface3);color:var(--ink3);border:1px solid var(--border)}
+.tcat{background:rgba(13,36,86,.5);color:#8FA8D4;border:1px solid rgba(13,36,86,.9)}
+
+/* FORMS */
+.f{margin-bottom:11px}
+.f label{display:block;font-size:9.5px;font-weight:700;color:var(--ink3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.f input,.f select,.f textarea{width:100%;padding:8px 10px;font-size:13px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface2);color:var(--ink);font-family:'Sora',sans-serif;transition:border .15s}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--sd-orange);box-shadow:0 0 0 3px rgba(232,82,10,.1)}
+.f input::placeholder,.f textarea::placeholder{color:var(--ink4)}
+.f select option{background:var(--surface2)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* MARGIN BAR */
+.mbar{background:var(--surface3);border-radius:99px;height:5px;overflow:hidden;margin:3px 0}
+.mfill{height:100%;border-radius:99px;transition:width .4s}
+.bg{background:var(--green)}.bw{background:var(--amber)}.bb{background:var(--red)}
+
+/* ALERTS */
+.alert{padding:9px 12px;border-radius:var(--r);font-size:11.5px;margin-bottom:10px;border-left:2px solid;line-height:1.5}
+.al-w{background:rgba(245,166,35,.08);border-color:var(--amber);color:#E8C97A}
+.al-i{background:var(--orange-bg);border-color:var(--sd-orange);color:var(--sd-orange3)}
+.al-o{background:var(--green-bg);border-color:var(--green);color:#6EE7A0}
+.al-e{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:500;padding:16px;overflow-y:auto}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--rlg);padding:20px;width:100%;max-width:520px;box-shadow:var(--shadow-md);max-height:calc(100vh - 32px);overflow-y:auto}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:2px;color:var(--ink)}
+.modal-sub{font-size:11px;color:var(--ink3);margin-bottom:14px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+
+/* SCENARIO */
+.sc-row{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.sc-row:last-child{border-bottom:none}
+.sc-lbl{flex:1;font-size:12.5px;color:var(--ink2)}
+.bom-line{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+.bom-line:last-child{border-bottom:none}
+.bom-item{flex:1;font-size:12px;color:var(--ink)}
+.bom-cost{min-width:80px;font-size:12.5px;font-weight:600;text-align:right;color:var(--sd-orange3)}
+
+/* SEARCHABLE DROPDOWN */
+.sd-wrap{position:relative}
+.sd-input{width:100%;padding:8px 10px;font-size:12.5px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface2);color:var(--ink);font-family:'Sora',sans-serif;transition:border .15s}
+.sd-input:focus{outline:none;border-color:var(--sd-orange);box-shadow:0 0 0 3px rgba(232,82,10,.1)}
+.sd-input::placeholder{color:var(--ink4)}
+.sd-dropdown{position:absolute;top:calc(100% + 2px);left:0;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);z-index:100;max-height:200px;overflow-y:auto;box-shadow:var(--shadow-md)}
+.sd-item{padding:8px 10px;font-size:12px;cursor:pointer;color:var(--ink2);border-bottom:1px solid var(--border)}
+.sd-item:last-child{border-bottom:none}
+.sd-item:hover{background:var(--surface3);color:var(--ink)}
+.sd-item.selected{background:var(--orange-bg);color:var(--sd-orange3)}
+.sd-empty{padding:10px;font-size:11.5px;color:var(--ink3);text-align:center}
+
+/* CHART */
+.chart-wrap{position:relative;width:100%;height:200px;margin-top:8px}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--surface3);border:1px solid var(--border2);color:var(--ink);padding:10px 16px;border-radius:var(--r);font-size:12.5px;z-index:1000;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:var(--shadow-md);max-width:300px}
+
+/* EMPTY */
+.empty{text-align:center;padding:28px 16px;color:var(--ink3)}
+.empty-icon{font-size:28px;margin-bottom:6px}
+.empty-title{font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:3px}
+
+/* UPLOAD DROPZONE */
+.drop-zone{border:2px dashed var(--border2);border-radius:var(--rmd);padding:20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2)}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--sd-orange);background:var(--orange-bg)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .metrics-grid{grid-template-columns:1fr 1fr}
+  .two-col{grid-template-columns:1fr}
+  .three-col{grid-template-columns:1fr 1fr}
+  .dash-grid{grid-template-columns:1fr!important}
+  .bom-grid{grid-template-columns:1fr!important}
+  .scenario-grid{grid-template-columns:1fr!important}
+  .costs-grid{grid-template-columns:1fr!important}
+  .topbar-center{display:none}
+  .hamburger{display:flex!important}
+  .live-chip{display:none}
+  .main-content{padding:14px}
+}
+@media(max-width:580px){
+  .metrics-grid{grid-template-columns:1fr 1fr}
+  .three-col{grid-template-columns:1fr}
+  .page-title{font-size:17px}
+  td,th{padding:6px 7px;font-size:11px}
+  .btn{padding:6px 10px;font-size:11px}
+  .modal{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo-wrap">
+    <div class="logo-circle">SD</div>
+    <div class="logo-text">
+      <div class="logo-name"><span>sure</span> diagnostics</div>
+      <div class="logo-sub">⚡ PriceIQ · Costing &amp; Margin Engine</div>
+    </div>
+  </div>
+  <div class="divider-v"></div>
+  <div class="topbar-center">
+    <button class="tab-pill active" onclick="goTab('dashboard')">Dashboard</button>
+    <button class="tab-pill" onclick="goTab('services')">Tests &amp; Services</button>
+    <button class="tab-pill" onclick="goTab('items')">Reagents / BOM</button>
+    <button class="tab-pill" onclick="goTab('costs')">Cost Rules</button>
+    <button class="tab-pill" onclick="goTab('scenario')">Scenario Builder</button>
+  </div>
+  <div class="topbar-right">
+    <div class="live-chip"><span class="live-dot"></span>Local</div>
+    <button class="btn btn-primary btn-sm" onclick="openServiceModal()" style="display:none" id="add-test-btn">+ Test</button>
+    <button class="hamburger" onclick="toggleMobileNav()">☰</button>
+  </div>
+</div>
+
+<div class="mobile-nav" id="mobile-nav">
+  <button class="mobile-tab active" onclick="goTab('dashboard');toggleMobileNav()">📊 Dashboard</button>
+  <button class="mobile-tab" onclick="goTab('services');toggleMobileNav()">🧪 Tests &amp; Services</button>
+  <button class="mobile-tab" onclick="goTab('items');toggleMobileNav()">⚗️ Reagents / BOM</button>
+  <button class="mobile-tab" onclick="goTab('costs');toggleMobileNav()">📐 Cost Rules</button>
+  <button class="mobile-tab" onclick="goTab('scenario');toggleMobileNav()">⚡ Scenario Builder</button>
+  <button class="btn btn-primary" onclick="openServiceModal();toggleMobileNav()" style="margin-top:4px">+ Add Test</button>
+</div>
+
+<div class="shell">
+<div class="main-content">
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="page active">
+  <div class="page-header">
+    <div class="page-title">Cost &amp; Margin Overview</div>
+    <div class="page-sub">Sure Diagnostics PriceIQ · 335 tests · 86 reagents/consumables · Local mode</div>
+  </div>
+  <div class="metrics-grid" id="dash-metrics"></div>
+  <div class="dash-grid" style="display:grid;grid-template-columns:1.6fr 1fr;gap:14px">
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Tests — margin snapshot</span>
+          <div class="card-actions">
+            <select id="dash-cat-filter" class="btn btn-sm" style="padding:4px 8px" onchange="renderDash()">
+              <option value="">All categories</option>
+              <option value="PATHOLOGY">Pathology</option>
+              <option value="RADIOLOGY">Radiology</option>
+              <option value="SONOGRAPHY">Sonography</option>
+              <option value="ECG">ECG</option>
+              <option value="GENERAL">General</option>
+            </select>
+            <button class="btn btn-sm" onclick="goTab('services')">Manage →</button>
+          </div>
+        </div>
+        <div id="dash-table"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Gross margin — top 20 by price</span></div>
+        <div class="chart-wrap"><canvas id="margin-chart"></canvas></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Margin alerts</span><span id="dash-alert-ct" style="font-size:11px;color:var(--ink3)"></span></div>
+        <div id="dash-alerts"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Category breakdown</span></div>
+        <div class="chart-wrap" style="height:180px"><canvas id="cat-chart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTS & SERVICES -->
+<div id="tab-services" class="page">
+  <div class="page-header">
+    <div class="page-title">Tests &amp; Services</div>
+    <div class="page-sub">All Sure Diagnostics tests. Edit prices, categories, and outsource details.</div>
+  </div>
+  <!-- Upload card -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">Import / Upload</span>
+      <div class="card-actions">
+        <button class="btn btn-sm" onclick="dlTemplate('svc')">⬇ CSV Template</button>
+      </div>
+    </div>
+    <div class="drop-zone" id="dz-svc" onclick="document.getElementById('fi-svc').click()" ondragover="dzOver(event,'dz-svc')" ondragleave="dzLeave('dz-svc')" ondrop="dzDrop(event,'svc')">
+      <div style="font-size:22px;margin-bottom:6px">📂</div>
+      <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px">Drop CSV or click to browse</div>
+      <div style="font-size:11px;color:var(--ink3)">Columns: <code>name, price, category, sample, outsourced, outsource_amt</code></div>
+    </div>
+    <input type="file" id="fi-svc" accept=".csv" class="hidden" onchange="handleCSV(event,'svc')">
+    <div id="upload-svc-preview" style="margin-top:8px"></div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="text" style="flex:1;min-width:160px;padding:7px 10px;font-size:12.5px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface2);color:var(--ink);font-family:'Sora',sans-serif" placeholder="🔍 Search tests…" id="svc-search" oninput="renderServices()">
+      <select id="svc-cat-filter" class="btn" style="padding:7px 10px" onchange="renderServices()">
+        <option value="">All categories</option>
+        <option value="PATHOLOGY">Pathology</option>
+        <option value="RADIOLOGY">Radiology</option>
+        <option value="SONOGRAPHY">Sonography</option>
+        <option value="ECG">ECG</option>
+        <option value="GENERAL">General</option>
+      </select>
+      <select id="svc-outsource-filter" class="btn" style="padding:7px 10px" onchange="renderServices()">
+        <option value="">All</option>
+        <option value="no">In-house</option>
+        <option value="yes">Outsourced</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="openServiceModal()">+ Add Test</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title" id="svc-count-label">Tests</span>
+      <span style="font-size:11px;color:var(--ink3)" id="svc-total-label"></span>
+    </div>
+    <div class="tbl-wrap" id="svc-table"></div>
+  </div>
+</div>
+
+<!-- REAGENTS / BOM -->
+<div id="tab-items" class="page">
+  <div class="page-header">
+    <div class="page-title">Reagents &amp; Consumables / BOM</div>
+    <div class="page-sub">Manage reagent prices and assign Bills of Materials to tests.</div>
+  </div>
+  <div class="bom-grid" style="display:grid;grid-template-columns:1fr 1.5fr;gap:14px">
+    <!-- LEFT PANEL -->
+    <div>
+      <!-- BOM Builder -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Build BOM</span></div>
+        <div class="f">
+          <label>Test / Service</label>
+          <div class="sd-wrap" id="bom-svc-wrap">
+            <input class="sd-input" id="bom-svc-input" placeholder="Search test…" oninput="sdFilter('bom-svc')" onfocus="sdOpen('bom-svc')" autocomplete="off">
+            <div class="sd-dropdown hidden" id="bom-svc-dd"></div>
+            <input type="hidden" id="bom-svc-val">
+          </div>
+        </div>
+        <div class="f">
+          <label>Reagent / Consumable</label>
+          <div class="sd-wrap" id="bom-item-wrap">
+            <input class="sd-input" id="bom-item-input" placeholder="Search reagent…" oninput="sdFilter('bom-item')" onfocus="sdOpen('bom-item')" autocomplete="off">
+            <div class="sd-dropdown hidden" id="bom-item-dd"></div>
+            <input type="hidden" id="bom-item-val">
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="f"><label>Qty per test</label><input type="number" id="bom-qty" placeholder="1" min="0.001" step="any"></div>
+          <div class="f"><label>Unit</label><input id="bom-unit" placeholder="each / ml…"></div>
+        </div>
+        <div id="bom-preview" style="margin-bottom:8px"></div>
+        <button class="btn btn-primary" style="width:100%" onclick="addBomLine()">+ Add to BOM</button>
+      </div>
+
+      <!-- Reagents list -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Reagents / Consumables <span id="item-count" style="color:var(--ink3);font-weight:400"></span></span>
+          <button class="btn btn-primary btn-sm" onclick="openItemModal()">+ Add</button>
+        </div>
+        <input type="text" style="width:100%;margin-bottom:10px;padding:7px 10px;font-size:12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--surface2);color:var(--ink);font-family:'Sora',sans-serif" placeholder="🔍 Search reagents…" id="item-search" oninput="renderItems()">
+        <div id="item-table"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL — BOM Viewer (auto-updates when test selected) -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">BOM Viewer</span>
+          <div id="bom-viewer-meta" style="font-size:11px;color:var(--ink3)"></div>
+        </div>
+        <div id="bom-viewer">
+          <div class="empty"><div class="empty-icon">🧪</div><div class="empty-title">Select a test on the left</div><div>BOM lines will appear here automatically</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COST RULES -->
+<div id="tab-costs" class="page">
+  <div class="page-header">
+    <div class="page-title">Additional COS Rules</div>
+    <div class="page-sub">Overheads, outsource premiums, and other COS components applied on top of direct BOM cost.</div>
+  </div>
+  <div class="costs-grid" style="display:grid;grid-template-columns:1fr 1.4fr;gap:14px">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Add COS rule</span></div>
+      <div class="f"><label>Rule name</label><input id="cr-name" placeholder="e.g. Additional COS — Overheads"></div>
+      <div class="f">
+        <label>Applies to</label>
+        <div class="sd-wrap" id="cr-svc-wrap">
+          <input class="sd-input" id="cr-svc-input" placeholder="All tests (global) or search…" oninput="sdFilter('cr-svc')" onfocus="sdOpen('cr-svc')" autocomplete="off">
+          <div class="sd-dropdown hidden" id="cr-svc-dd"></div>
+          <input type="hidden" id="cr-svc-val" value="">
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="f"><label>Type</label>
+          <select id="cr-type" onchange="toggleCRInput()">
+            <option value="pct">% of selling price</option>
+            <option value="flat">Flat amount (₦)</option>
+          </select>
+        </div>
+        <div class="f"><label id="cr-val-label">Percentage (%)</label><input type="number" id="cr-val" placeholder="0" min="0" step="0.01"></div>
+      </div>
+      <div class="f"><label>Notes</label><input id="cr-notes" placeholder="Optional description"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="addCostRule()">Save rule</button>
+    </div>
+    <div class="card"><div class="card-header"><span class="card-title">Active COS rules</span></div><div id="cr-list"></div></div>
+  </div>
+</div>
+
+<!-- SCENARIO -->
+<div id="tab-scenario" class="page">
+  <div class="page-header">
+    <div class="page-title">Scenario Builder</div>
+    <div class="page-sub">What-if analysis — override price or COS to model gross margin impact in real time.</div>
+  </div>
+  <div class="alert al-i" style="margin-bottom:14px">
+    <strong>Flow:</strong> Reagents/BOM → direct COS · Tests → selling price · Cost Rules → additional COS · Gross margin vs target
+  </div>
+  <div class="scenario-grid" style="display:grid;grid-template-columns:300px 1fr;gap:14px">
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Configure</span></div>
+        <div class="f">
+          <label>Select test</label>
+          <div class="sd-wrap" id="sc-svc-wrap">
+            <input class="sd-input" id="sc-svc-input" placeholder="Search test…" oninput="sdFilter('sc-svc')" onfocus="sdOpen('sc-svc')" autocomplete="off">
+            <div class="sd-dropdown hidden" id="sc-svc-dd"></div>
+            <input type="hidden" id="sc-svc-val">
+          </div>
+        </div>
+        <div id="sc-controls" class="hidden">
+          <div class="alert al-i" style="margin-bottom:10px;font-size:11px">Edits here do <strong>not</strong> change saved records.</div>
+          <div class="f"><label>Selling price override (₦)</label><input type="number" id="sc-price" oninput="calcScenario()"><div id="sc-orig-price" style="font-size:10px;color:var(--ink3);margin-top:3px"></div></div>
+          <div class="f"><label>Additional COS flat override (₦)</label><input type="number" id="sc-addl" placeholder="Blank = use saved rules" oninput="calcScenario()"></div>
+          <div class="f"><label>Margin target (%)</label><input type="number" id="sc-target" placeholder="30" value="30" oninput="calcScenario()"></div>
+          <div id="sc-price-hint"></div>
+        </div>
+      </div>
+      <div class="card" id="sc-bom-card" style="display:none">
+        <div class="card-header"><span class="card-title">BOM lines</span><span id="sc-bom-total" style="font-size:12px;color:var(--sd-orange3);font-weight:600"></span></div>
+        <div id="sc-bom-list"></div>
+      </div>
+    </div>
+    <div id="sc-result" style="display:none">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Scenario result</span><button class="btn btn-amber btn-sm" onclick="saveSnapshot()">💾 Save snapshot</button></div>
+        <div id="sc-panel"></div>
+        <div class="chart-wrap" style="height:160px;margin-top:12px"><canvas id="sc-chart"></canvas></div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">Snapshot history</span></div><div id="sc-history"></div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- main-content -->
+</div><!-- shell -->
+
+<!-- SERVICE MODAL -->
+<div id="svc-modal" class="modal-bg hidden" onclick="closeSvcModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="svc-modal-title">Add Test / Service</div>
+    <div class="modal-sub" id="svc-modal-sub">Enter test details and pricing</div>
+    <input type="hidden" id="svc-modal-id">
+    <div class="f"><label>Test name</label><input id="sm-name" placeholder="e.g. Full Blood Count"></div>
+    <div class="two-col">
+      <div class="f"><label>Main category</label>
+        <select id="sm-cat">
+          <option value="PATHOLOGY">Pathology</option>
+          <option value="RADIOLOGY">Radiology</option>
+          <option value="SONOGRAPHY">Sonography</option>
+          <option value="ECG">ECG</option>
+          <option value="GENERAL">General</option>
+        </select>
+      </div>
+      <div class="f"><label>Sub-category (Pathology)</label>
+        <select id="sm-subcat">
+          <option value="">— none —</option>
+          <option value="CHEMISTRY">Chemistry</option>
+          <option value="ENDOCRINOLOGY">Endocrinology</option>
+          <option value="HAEMATOLOGY">Haematology</option>
+          <option value="IMMUNOLOGY">Immunology</option>
+          <option value="MICROBIOLOGY">Microbiology</option>
+          <option value="SEROLOGY">Serology</option>
+          <option value="GROUP TEST">Group Test</option>
+        </select>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="f"><label>Selling price (₦)</label><input type="number" id="sm-price" placeholder="0" min="0"></div>
+      <div class="f"><label>Sample type</label><input id="sm-sample" placeholder="Blood / Urine / —"></div>
+    </div>
+    <div class="two-col">
+      <div class="f"><label>Outsourced?</label>
+        <select id="sm-outsourced">
+          <option value="false">No (in-house)</option>
+          <option value="true">Yes (outsourced)</option>
+        </select>
+      </div>
+      <div class="f"><label>Outsource cost (₦)</label><input type="number" id="sm-outsource-amt" placeholder="0" min="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeSvcModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSvcModal()">Save test</button>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div id="item-modal" class="modal-bg hidden" onclick="closeItemModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="item-modal-title">Add Reagent / Consumable</div>
+    <div class="modal-sub">Enter item details. Unit price is auto-calculated from pack price ÷ qty.</div>
+    <input type="hidden" id="item-modal-id">
+    <div class="f"><label>Item name</label><input id="im-name" placeholder="e.g. EDTA Bottle"></div>
+    <div class="f"><label>Panel / Group</label><input id="im-panel" placeholder="e.g. BLOOD GROUP, E&U + CR"></div>
+    <div class="three-col">
+      <div class="f"><label>Pack / Whole price (₦)</label><input type="number" id="im-pack-price" placeholder="0" min="0" step="any" oninput="calcUnitPrice()"></div>
+      <div class="f"><label>Qty per pack</label><input type="number" id="im-pack-qty" placeholder="1" min="1" step="any" oninput="calcUnitPrice()"></div>
+      <div class="f"><label>Unit price (₦) — auto</label><input type="number" id="im-unit-price" placeholder="auto" min="0" step="any" oninput="im_manual=true"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeItemModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItemModal()">Save item</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===================================================================
+// CATEGORY MAPPING — collapse sub-cats to main categories for display
+// ===================================================================
+var SUB_TO_MAIN = {
+  'CHEMISTRY':'PATHOLOGY','ENDOCRINOLOGY':'PATHOLOGY','HAEMATOLOGY':'PATHOLOGY',
+  'IMMUNOLOGY':'PATHOLOGY','MICROBIOLOGY':'PATHOLOGY','SEROLOGY':'PATHOLOGY',
+  'GROUP TEST':'PATHOLOGY','PATHOLOGY':'PATHOLOGY',
+  'RADIOGRAPHY':'RADIOLOGY','RADIOLOGY':'RADIOLOGY',
+  'SONOGRPAHY':'SONOGRAPHY','SONOGRAPHY':'SONOGRAPHY',
+  'ECG':'ECG','GENERAL':'GENERAL'
+};
+var SUBCAT_MAP = {
+  'CHEMISTRY':'CHEMISTRY','ENDOCRINOLOGY':'ENDOCRINOLOGY','HAEMATOLOGY':'HAEMATOLOGY',
+  'IMMUNOLOGY':'IMMUNOLOGY','MICROBIOLOGY':'MICROBIOLOGY','SEROLOGY':'SEROLOGY','GROUP TEST':'GROUP TEST',
+  'PATHOLOGY':'','RADIOGRAPHY':'','RADIOLOGY':'','SONOGRPAHY':'','SONOGRAPHY':'','ECG':'','GENERAL':''
+};
+function mainCat(cat){return SUB_TO_MAIN[cat]||'PATHOLOGY';}
+function subCat(cat){return SUBCAT_MAP[cat]!==undefined?SUBCAT_MAP[cat]:cat;}
+
+// ===================================================================
+// SEED DATA
+// ===================================================================
+var TESTS_SEED=[{"id":1,"name":"ACUTE HEP SCREEN (HEP A IgM+HEP B sAg+HEP B c IgM)","price":28900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":2,"name":"AFB (BLOOD)","price":4500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":3,"name":"AFP","price":13900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":4,"name":"ALKALINE PHOSPHATASE (ALP)","price":2000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":5,"name":"b-HCG (QUANTITATIVE SERUM)","price":3900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":6,"name":"BICARBONATE","price":1500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":7,"name":"BLEEDING TIME","price":1100,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":8,"name":"BLOOD CULTURE & SENSITIVITY","price":8000,"category":"PATHOLOGY","outsourced":true,"outsource_amt":4200,"sample":"BLOOD"},{"id":9,"name":"BLOOD GROUP & GENOTYPE","price":1000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":10,"name":"BLOOD PREGNANCY TEST","price":900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":11,"name":"C PEPTIDE","price":8900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":12,"name":"CA 125(OVARY)","price":10900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":13,"name":"CA 15-3(BREAST)","price":12900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":14,"name":"CA 19-9(GIT,PANCREAS)","price":12900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":15,"name":"CALCIUM","price":2000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":16,"name":"CHLAMYDIA (URINE OR SERUM IgG)","price":5300,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":17,"name":"CHRONIC HEP SCREEN","price":28900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":18,"name":"CLOTTING TIME","price":1000,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":19,"name":"CMV DNA (QUALITATIVE/QUANTITATIVE)","price":65900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":20,"name":"COMB'S TEST(DIRECT)","price":3900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":21,"name":"COMB'S TEST(INDIRECT)","price":3900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":22,"name":"COMPLEMENT C3/C4","price":10500,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":23,"name":"COMPLETE URINALYSIS","price":900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":24,"name":"CONG. BILIRUBIN","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":25,"name":"CORTISOL (24 HR URINE)","price":8900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"URINE"},{"id":26,"name":"CSF M/C/S","price":3900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"FLUID"},{"id":27,"name":"DHEA - SULPHATE","price":7900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":28,"name":"E & U","price":3900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":29,"name":"E & U & CR","price":4900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":30,"name":"ECS MCS","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SWAB"},{"id":31,"name":"ENA SCREEN","price":15900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":32,"name":"ENDOCERVICAL SWAB MICROSCOPY","price":2000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SWAB"},{"id":33,"name":"G6PD SCREENING (QUALITATIVE)","price":5900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":34,"name":"G6PD SCREENING (QUANTITATIVE)","price":12000,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":35,"name":"GALACTORRHOEA/GYNEACOMASTIA","price":11900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":36,"name":"GENOTYPE/SICKLING TEST","price":1000,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":37,"name":"GLOBULIN","price":2000,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":38,"name":"GROWTH HORMONE","price":8900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":39,"name":"H PYLORI","price":4900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":40,"name":"HB","price":600,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":41,"name":"HBA1C","price":5900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":3500,"sample":"BLOOD"},{"id":42,"name":"HEP A","price":3900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":43,"name":"HEP B c(Ab) TOTAL","price":8900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":44,"name":"HEP B c(IgM)","price":5900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":45,"name":"HEP B DNA VIRAL LOAD","price":38900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":46,"name":"HEP B e(Ab)","price":5900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":47,"name":"HEP B s(Ab)","price":5900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":48,"name":"HEP C RNA VIRAL LOAD","price":26800,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":49,"name":"HEPATITIS C SCREENING (RAPID)","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":50,"name":"HIV VIRAL LOAD","price":23900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":51,"name":"HUMAN PLACENTA LACTOGEN","price":7900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":52,"name":"HVS MCS","price":3000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SWAB"},{"id":53,"name":"HVS MICROSCOPY","price":1000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SWAB"},{"id":54,"name":"LIPUS ERYTHROMATUS (LE)","price":1900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":55,"name":"M LEPRAE","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":56,"name":"MCH","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":57,"name":"MCV","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":58,"name":"MENSTRUAL DISORDERS","price":13900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":59,"name":"MICROFILARIA (BLOOD)","price":1800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":60,"name":"MUMPS ELISA IgG/IgM","price":10500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":61,"name":"MYCOLOGY","price":4900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":62,"name":"NORMAL OCCULT BLOOD (FAECES)","price":2500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"STOOL"},{"id":63,"name":"OBESITY PROFILE","price":13900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":64,"name":"OCCULT BLOOD (FAECES) FIT","price":5900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"STOOL"},{"id":65,"name":"OTHER SWABS M/C/S","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SWAB"},{"id":66,"name":"PAP SMEAR","price":9800,"category":"PATHOLOGY","outsourced":true,"outsource_amt":6160,"sample":"SMEAR"},{"id":67,"name":"PROGESTERONE OVULATION 21DAYS","price":5500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":68,"name":"PROLACTIN (REST 15MINS)","price":5500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":69,"name":"PROTEIN ELECTROLYTES","price":6900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":70,"name":"PROTEIN ELECTROPH. (SERUM)","price":6500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":71,"name":"PT TIME (PROTHRPMBIN)","price":4900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":72,"name":"PTH","price":7800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":73,"name":"RENIN/ALDOSTERONE","price":16900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":74,"name":"RFT","price":4500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":75,"name":"RUBELLA Igm/IgG","price":6500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":76,"name":"SEMEN ANALYSIS","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SEMEN"},{"id":77,"name":"SEMINAL FRUCTOSE","price":3900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SEMEN"},{"id":78,"name":"SGOT","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":79,"name":"SGPT","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":80,"name":"SPERM-CERVIX MUCOUS","price":5900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SEMEN"},{"id":81,"name":"SPUTUM M/C/S","price":3000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SPUTUM"},{"id":82,"name":"STOOL M/C/S","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"STOOL"},{"id":83,"name":"STOOL OCCULT BLOOD (FIT TEST)","price":5900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"STOOL"},{"id":84,"name":"STOOL OCCULT BLOOD (REGULAR)","price":2500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"STOOL"},{"id":85,"name":"TB SENSITIVITY (2ND LINE)","price":29500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":86,"name":"TB SENSITIVITY (FIRST LINE)","price":29500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":87,"name":"TESTOSTERONE","price":5300,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":88,"name":"BILIRUBIN TOTAL","price":1500,"category":"PATHOLOGY","outsourced":true,"outsource_amt":700,"sample":"BLOOD"},{"id":89,"name":"TRIGLYCERIDE HGS","price":3900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":90,"name":"URIC ACID (24 HOUR URINE)","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":91,"name":"URINE ANALYSIS & CULTURE","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":92,"name":"URINE M/C/S","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":93,"name":"URINE PREGNANCY TEST","price":800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":94,"name":"VDRL","price":1500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":95,"name":"WBC (TOTAL)","price":1500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":96,"name":"17-OH PROGESTERONE","price":7900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":97,"name":"B2 MICROGLOBULIN SERUM","price":7900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":98,"name":"BHCG Rapid (BLOOD PT)","price":900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":99,"name":"CA 125 (OVARY) ENDO","price":12900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":100,"name":"CORTISOL(SERUM)","price":7900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":101,"name":"FERTILITY PROFILE (FEMALE)","price":30000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":102,"name":"FERTILITY PROFILE (MALE)","price":15000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":103,"name":"FREE T3","price":4800,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":104,"name":"FREE T4","price":4800,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":105,"name":"FSH","price":6500,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":106,"name":"LH","price":4500,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":107,"name":"OESTRADIOL (E2)","price":5500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":108,"name":"PROGESTERONE","price":7900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":109,"name":"PROLACTIN","price":5500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":110,"name":"PSA COMPLEXED","price":6800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":111,"name":"PSA FREE","price":6800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":112,"name":"PSA TOTAL","price":6900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":113,"name":"TSH","price":3900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":114,"name":"24-HR URINE PROTEIN","price":3900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":115,"name":"ALBUMIN","price":2000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":116,"name":"AMYLASE SERUM","price":3500,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":117,"name":"BILIRUBIN (NEONATAL)","price":1900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":118,"name":"CHOLESTEROL (TOTAL)","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":119,"name":"CK","price":4500,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":120,"name":"CK-MB MASS","price":4500,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":121,"name":"CREATININE","price":1500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":122,"name":"CREATININE CLEARANCE","price":4800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":123,"name":"FAECAL OCCULT BLOOD","price":5900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"STOOL"},{"id":124,"name":"FERRITIN","price":7500,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":125,"name":"FULL LIPID STUDIES (FLP)","price":5900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":126,"name":"GGT","price":2900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":127,"name":"GLUCOSE FASTING (FBS)","price":900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":128,"name":"GLUCOSE RANDOM (RBS)","price":900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":129,"name":"GLUCOSE TOLERANCE TEST (2HRS)","price":5900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":130,"name":"HDL CHOLESTEROL","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":131,"name":"INSULIN RANDOM","price":7900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":132,"name":"LDL CHOLESTEROL","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":133,"name":"LIPASE","price":3900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":134,"name":"MAGNESIUM","price":3900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":135,"name":"MICROALBUMIN (URINE)","price":7900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":136,"name":"MYOGLOBIN","price":9900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":137,"name":"PHOSPHATE","price":2000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":138,"name":"POTASSIUM","price":1800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":139,"name":"SODIUM","price":1500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":140,"name":"TOTAL PROTEIN","price":2000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":141,"name":"TRIGLYCERIDES","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":142,"name":"TROPONIN T","price":5500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":143,"name":"UREA","price":1800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":144,"name":"URIC ACID","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":145,"name":"LFT (LIVER FUNCTION TEST)","price":5900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":3920,"sample":"BLOOD"},{"id":146,"name":"ELECTROLYTES","price":6900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":147,"name":"THYROID PROFILE","price":6500,"category":"PATHOLOGY","outsourced":true,"outsource_amt":4200,"sample":"BLOOD"},{"id":148,"name":"THYROID ANTIBODIES","price":15500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":149,"name":"H PYLORI AG","price":4900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":150,"name":"IgE TOTAL","price":6800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":151,"name":"RHUEMATOID FACTOR","price":4900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":152,"name":"AFB*1 (SPUTUM) ZN STAIN","price":2000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SPUTUM"},{"id":153,"name":"AFB*3 (SPUTUM) ZN STAIN","price":4900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SPUTUM"},{"id":154,"name":"MCS CERVIX","price":5900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SWAB"},{"id":155,"name":"MCS URINE","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":156,"name":"MCS STOOL ADULT","price":2900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"STOOL"},{"id":157,"name":"MCS VAGINAL SWAB","price":3000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SWAB"},{"id":158,"name":"SEMEN ANALYSIS & MCS","price":4900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"SEMEN"},{"id":159,"name":"STOOL MICROSCOPY","price":1000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"STOOL"},{"id":160,"name":"URINE MICROSCOPY","price":1000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"URINE"},{"id":161,"name":"CROSS MATCHING ONLY","price":2500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":162,"name":"HEPATITIS B SCREENING (RAPID)","price":1500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":163,"name":"HEPATITIS B surf. Ab","price":1500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":164,"name":"HEPATITIS B surf. Ag","price":1500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":165,"name":"HEPATITIS C Rapid","price":2500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":166,"name":"HERPES SIMPLEX VIRUS (HSV) PROFILE","price":10500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":167,"name":"HIV 1&11 TESTS (RAPID)","price":1200,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":168,"name":"RUBELLA IgM","price":6500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":169,"name":"WIDAL","price":800,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":170,"name":"ABO RH GROUPING (BLOOD GROUP)","price":1000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":171,"name":"D-DIMER","price":7900,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":172,"name":"ESR","price":1000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":173,"name":"FBC","price":1600,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":174,"name":"FIBRINOGEN","price":9000,"category":"PATHOLOGY","outsourced":true,"outsource_amt":0,"sample":"BLOOD"},{"id":175,"name":"FULL BLOOD COUNT (FBC)","price":1600,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":176,"name":"HAEMOGLOBIN (HB)","price":600,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":177,"name":"MALARIA BLOOD FILM (MP)","price":700,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":178,"name":"MALARIA QBC","price":2500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":179,"name":"PCV","price":600,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":180,"name":"PLATELET COUNT","price":1900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":181,"name":"PTT","price":4900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":182,"name":"RED CELL FOLATE","price":11500,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":183,"name":"RETICULOCYTE COUNT","price":3000,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":184,"name":"VIT B 12 (SERUM)","price":8900,"category":"PATHOLOGY","outsourced":false,"outsource_amt":0,"sample":"BLOOD"},{"id":185,"name":"SKULL (AP & LAT) XRAY","price":5900,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":186,"name":"SKULL (ALL VIEW) XRAY","price":12500,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":187,"name":"MANDIBLES XRAY","price":6500,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":188,"name":"CHEST (PA) XRAY","price":4000,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":189,"name":"CHEST (AP & LAT) XRAY","price":6500,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":190,"name":"ABDOMEN (AP/SUPINE) XRAY","price":6400,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":191,"name":"ABDOMEN (SUPINE & ERECT) XRAY","price":8500,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":192,"name":"XRAY PELVIS (ROUTINE)","price":6000,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":193,"name":"XRAY LUMBOSACRAL (AP & LAT)","price":6500,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":194,"name":"XRAY THORACIC SPINE (AP & LAT)","price":6500,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":195,"name":"BARIUM SWALLOW XRAY","price":18500,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":196,"name":"BARIUM MEAL & FOLLOW THROUGH XRAY","price":19900,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":197,"name":"BARIUM ENEMA XRAY","price":24900,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":198,"name":"INTRAVENOUS UROGRAM (IVU) XRAY","price":24900,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":199,"name":"HYSTERO-SALPINGOGRAM (HSG) XRAY","price":17900,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":200,"name":"REPRINT OF X-RAY FILM","price":1500,"category":"RADIOLOGY","outsourced":false,"outsource_amt":0,"sample":""},{"id":201,"name":"ROUTINE OBSTETRIC SCAN","price":1500,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":202,"name":"PELVIC SCAN","price":2000,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":203,"name":"ABDOMINAL SCAN","price":4000,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":204,"name":"ABDOMINOPELVIC SCAN","price":4900,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":205,"name":"BREAST SCAN","price":6500,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":206,"name":"NECK (THYROID) SCAN","price":6500,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":207,"name":"PROSTATE SCAN","price":6500,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":208,"name":"TESTES SCAN","price":6500,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":209,"name":"FOLLICULOMETRY","price":5900,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":210,"name":"TRANSVAGINAL SCAN","price":6900,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":211,"name":"MUSCULOSKELETAL SCAN","price":6900,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":212,"name":"OCULAR SCAN","price":6900,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":213,"name":"SONO HSG","price":8000,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":214,"name":"PERIPHERAL COLOR DOPPLER ABDOMEN","price":16900,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":215,"name":"DOPPLER STUDIES PCD CAROTIDS","price":16900,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":216,"name":"DOPPLER STUDIES PCD BOTH LIMBS","price":23900,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":217,"name":"DOPPLER STUDIES PCD RENAL","price":16900,"category":"SONOGRAPHY","outsourced":false,"outsource_amt":0,"sample":""},{"id":218,"name":"ECG PRE EXERCISE ONLY","price":4500,"category":"ECG","outsourced":false,"outsource_amt":0,"sample":""},{"id":219,"name":"ECG PRE & POST EXERCISE","price":8000,"category":"ECG","outsourced":false,"outsource_amt":0,"sample":""},{"id":220,"name":"SELF-HEALTH STATUS ASSESSMENT","price":1000,"category":"GENERAL","outsourced":false,"outsource_amt":0,"sample":""},{"id":221,"name":"PERSONALIZED HEALTH PLAN","price":2500,"category":"GENERAL","outsourced":false,"outsource_amt":0,"sample":""},{"id":222,"name":"DOCTORS CONSULTATION","price":2000,"category":"GENERAL","outsourced":false,"outsource_amt":0,"sample":""},{"id":223,"name":"BLOOD PRESSURE (BP) MEASURE","price":500,"category":"GENERAL","outsourced":false,"outsource_amt":0,"sample":""},{"id":224,"name":"BODY MASS INDEX (BMI) MEASURE","price":500,"category":"GENERAL","outsourced":false,"outsource_amt":0,"sample":""},{"id":225,"name":"VIA TESTING","price":1500,"category":"GENERAL","outsourced":false,"outsource_amt":0,"sample":""}];
+
+var ITEMS_SEED=[{"id":1,"name":"BIL INDIRECT/DIRECT","panel":"","unit_price":150,"pack_price":9000,"pack_qty":60},{"id":2,"name":"BILIRUBIN TOT.","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":3,"name":"3% ACID ALCHO","panel":"","unit_price":2.5,"pack_price":0,"pack_qty":1},{"id":4,"name":"ACETATE PAPER","panel":"","unit_price":10,"pack_price":0,"pack_qty":1},{"id":5,"name":"ACETONE","panel":"","unit_price":7.5,"pack_price":0,"pack_qty":1},{"id":6,"name":"AFB STRIP","panel":"","unit_price":280,"pack_price":0,"pack_qty":1},{"id":7,"name":"ALBUMIN","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":8,"name":"AMYLASE","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":9,"name":"ANTI HUMAN GLO","panel":"","unit_price":200,"pack_price":0,"pack_qty":1},{"id":10,"name":"ANTISERA A","panel":"BLOOD GROUP","unit_price":200,"pack_price":0,"pack_qty":1},{"id":11,"name":"ANTISERA B","panel":"BLOOD GROUP","unit_price":200,"pack_price":0,"pack_qty":1},{"id":12,"name":"ANTISERA C","panel":"BLOOD GROUP","unit_price":200,"pack_price":0,"pack_qty":1},{"id":13,"name":"ANTISERA D","panel":"BLOOD GROUP","unit_price":1500,"pack_price":0,"pack_qty":1},{"id":14,"name":"BUFFER SOLUTION","panel":"","unit_price":5,"pack_price":0,"pack_qty":1},{"id":15,"name":"CALCIUM","panel":"","unit_price":400,"pack_price":0,"pack_qty":1},{"id":16,"name":"CAPILLARY TUBE","panel":"","unit_price":7,"pack_price":150000,"pack_qty":100},{"id":17,"name":"CHLORINE","panel":"","unit_price":50,"pack_price":0,"pack_qty":1},{"id":18,"name":"COMBI 2","panel":"","unit_price":1500,"pack_price":0,"pack_qty":1},{"id":19,"name":"COMBI 10","panel":"","unit_price":30,"pack_price":0,"pack_qty":1},{"id":20,"name":"COTTON WOOL","panel":"","unit_price":100,"pack_price":10000,"pack_qty":100},{"id":21,"name":"COVER SLIP","panel":"","unit_price":8,"pack_price":800,"pack_qty":100},{"id":22,"name":"CYSTAL VIOLENT","panel":"","unit_price":2.5,"pack_price":0,"pack_qty":1},{"id":23,"name":"DISTIL WATER","panel":"","unit_price":4,"pack_price":0,"pack_qty":1},{"id":24,"name":"EDTA BOTTLE","panel":"","unit_price":16,"pack_price":800,"pack_qty":50},{"id":25,"name":"ENVELOP","panel":"STATIONARY","unit_price":8,"pack_price":200,"pack_qty":25},{"id":26,"name":"FIELD STAIN A","panel":"","unit_price":10,"pack_price":0,"pack_qty":1},{"id":27,"name":"FIELD STAIN B","panel":"","unit_price":10,"pack_price":0,"pack_qty":1},{"id":28,"name":"FSH","panel":"HORMONAL PROFILE","unit_price":3880,"pack_price":0,"pack_qty":1},{"id":29,"name":"GGT","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":30,"name":"GIFT 1","panel":"","unit_price":40,"pack_price":0,"pack_qty":1},{"id":31,"name":"GIFT 2","panel":"","unit_price":30,"pack_price":0,"pack_qty":1},{"id":32,"name":"GLOVE","panel":"","unit_price":12,"pack_price":0,"pack_qty":1},{"id":33,"name":"GLUCOSE","panel":"","unit_price":93.33,"pack_price":0,"pack_qty":1},{"id":34,"name":"H PYLORI STRIPS","panel":"","unit_price":150,"pack_price":0,"pack_qty":1},{"id":35,"name":"HCO3 (BICARBONATE)","panel":"E&U + CR","unit_price":250,"pack_price":0,"pack_qty":1},{"id":36,"name":"HDL","panel":"FULL LIPID PROFILE","unit_price":130,"pack_price":0,"pack_qty":1},{"id":37,"name":"HEP A","panel":"","unit_price":200,"pack_price":0,"pack_qty":1},{"id":38,"name":"HEP B","panel":"","unit_price":80,"pack_price":0,"pack_qty":1},{"id":39,"name":"HEP C","panel":"","unit_price":90,"pack_price":0,"pack_qty":1},{"id":40,"name":"HIV","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":41,"name":"IMMERSION OIL","panel":"","unit_price":2.5,"pack_price":0,"pack_qty":1},{"id":42,"name":"IODINE SOLUTION","panel":"","unit_price":2,"pack_price":0,"pack_qty":1},{"id":43,"name":"LANCET","panel":"","unit_price":5,"pack_price":0,"pack_qty":1},{"id":44,"name":"LDL","panel":"FULL LIPID PROFILE","unit_price":130,"pack_price":0,"pack_qty":1},{"id":45,"name":"LIPASE","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":46,"name":"LITHIUM. HEPARIN","panel":"","unit_price":19,"pack_price":0,"pack_qty":1},{"id":47,"name":"LITMUS PAPER","panel":"","unit_price":4,"pack_price":0,"pack_qty":1},{"id":48,"name":"LUGUS IODINE","panel":"","unit_price":2.5,"pack_price":0,"pack_qty":1},{"id":49,"name":"MAGNESIUM","panel":"","unit_price":500,"pack_price":0,"pack_qty":1},{"id":50,"name":"MCH REAGENT","panel":"","unit_price":250,"pack_price":0,"pack_qty":1},{"id":51,"name":"MCHC","panel":"","unit_price":250,"pack_price":0,"pack_qty":1},{"id":52,"name":"MCV","panel":"","unit_price":250,"pack_price":0,"pack_qty":1},{"id":53,"name":"METHYLATED SPIRIT","panel":"","unit_price":5,"pack_price":0,"pack_qty":1},{"id":54,"name":"METHYLENE BLUE","panel":"","unit_price":2.5,"pack_price":0,"pack_qty":1},{"id":55,"name":"N/SALINE","panel":"","unit_price":4,"pack_price":0,"pack_qty":1},{"id":56,"name":"NEUTRAL RED","panel":"","unit_price":2.5,"pack_price":0,"pack_qty":1},{"id":57,"name":"NUTRIENT AGAR","panel":"CULTURE","unit_price":60,"pack_price":0,"pack_qty":1},{"id":58,"name":"PETRI DISH","panel":"","unit_price":680,"pack_price":0,"pack_qty":1},{"id":59,"name":"PHOSPHATE","panel":"","unit_price":300,"pack_price":0,"pack_qty":1},{"id":60,"name":"POTASSIUM (K)","panel":"E&U + CR","unit_price":150,"pack_price":0,"pack_qty":1},{"id":61,"name":"PSA","panel":"PROSTATE CANCER SCREENING","unit_price":550,"pack_price":0,"pack_qty":1},{"id":62,"name":"PT STRIPS","panel":"","unit_price":20,"pack_price":0,"pack_qty":1},{"id":63,"name":"REPORT SHEET","panel":"STATIONARY","unit_price":2,"pack_price":0,"pack_qty":1},{"id":64,"name":"SENSITIVITY DISK","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":65,"name":"SGOT","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":66,"name":"SGPT","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":67,"name":"SLIDES","panel":"","unit_price":10,"pack_price":0,"pack_qty":1},{"id":68,"name":"SODIUM (NA)","panel":"E&U + CR","unit_price":300,"pack_price":0,"pack_qty":1},{"id":69,"name":"STAND","panel":"","unit_price":170,"pack_price":0,"pack_qty":1},{"id":70,"name":"STRONG CARBOL FUSHIN","panel":"","unit_price":2.5,"pack_price":0,"pack_qty":1},{"id":71,"name":"SWAB STICK","panel":"","unit_price":25,"pack_price":0,"pack_qty":1},{"id":72,"name":"SYRINGE (2ML)","panel":"","unit_price":15,"pack_price":0,"pack_qty":1},{"id":73,"name":"SYRINGE (5ML)","panel":"","unit_price":15,"pack_price":0,"pack_qty":1},{"id":74,"name":"TB STRIPS","panel":"","unit_price":280,"pack_price":0,"pack_qty":1},{"id":75,"name":"TEST TUBE","panel":"","unit_price":200,"pack_price":0,"pack_qty":1},{"id":76,"name":"TOTAL PROTEIN","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":77,"name":"TRIGLYCERIDES","panel":"FULL LIPID PROFILE","unit_price":130,"pack_price":0,"pack_qty":1},{"id":78,"name":"TURK SOLUTION","panel":"","unit_price":5,"pack_price":0,"pack_qty":1},{"id":79,"name":"UNIVERSAL BOTTLE","panel":"","unit_price":35,"pack_price":0,"pack_qty":1},{"id":80,"name":"UREA","panel":"E&U + CR","unit_price":100,"pack_price":0,"pack_qty":1},{"id":81,"name":"URIC ACID","panel":"","unit_price":100,"pack_price":0,"pack_qty":1},{"id":82,"name":"VDRL","panel":"","unit_price":70,"pack_price":0,"pack_qty":1},{"id":83,"name":"WESTERGR TUBE","panel":"","unit_price":120,"pack_price":0,"pack_qty":1},{"id":84,"name":"WIDAL KIT","panel":"","unit_price":70,"pack_price":0,"pack_qty":1},{"id":85,"name":"WIPE","panel":"","unit_price":2,"pack_price":0,"pack_qty":1},{"id":86,"name":"X-RAY FILM (SMALL)","panel":"XRAY","unit_price":650,"pack_price":0,"pack_qty":1}];
+
+// ===================================================================
+// STATE
+// ===================================================================
+var st={
+  services:JSON.parse(localStorage.getItem('piq2_svc')||'null')||JSON.parse(JSON.stringify(TESTS_SEED)),
+  items:JSON.parse(localStorage.getItem('piq2_items')||'null')||JSON.parse(JSON.stringify(ITEMS_SEED)),
+  bom:JSON.parse(localStorage.getItem('piq2_bom')||'[]'),
+  costRules:JSON.parse(localStorage.getItem('piq2_rules')||'[]'),
+  snapshots:JSON.parse(localStorage.getItem('piq2_snaps')||'[]'),
+  targetMargin:30,
+  nextSvcId:0,nextItemId:0
+};
+st.nextSvcId=Math.max(0,...st.services.map(function(s){return s.id;}))+1;
+st.nextItemId=Math.max(0,...st.items.map(function(i){return i.id;}))+1;
+function save(){
+  localStorage.setItem('piq2_svc',JSON.stringify(st.services));
+  localStorage.setItem('piq2_items',JSON.stringify(st.items));
+  localStorage.setItem('piq2_bom',JSON.stringify(st.bom));
+  localStorage.setItem('piq2_rules',JSON.stringify(st.costRules));
+  localStorage.setItem('piq2_snaps',JSON.stringify(st.snapshots));
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtN(n){return '₦'+Number(n).toLocaleString('en-NG',{minimumFractionDigits:0,maximumFractionDigits:0});}
+function pct(n){return Number(n).toFixed(1)+'%';}
+var toastT;
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';clearTimeout(toastT);toastT=setTimeout(function(){t.style.opacity='0';},2600);}
+function mC(m,t){return m>=t?'var(--green)':m>=t*.7?'var(--amber)':'var(--red)';}
+function mBC(m,t){return m>=t?'bg':m>=t*.7?'bw':'bb';}
+
+// ===================================================================
+// MOBILE NAV
+// ===================================================================
+function toggleMobileNav(){
+  var n=document.getElementById('mobile-nav');
+  n.classList.toggle('open');
+}
+
+// ===================================================================
+// TABS
+// ===================================================================
+var TABS=['dashboard','services','items','costs','scenario'];
+function goTab(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tab-pill').forEach(function(b,i){b.classList.toggle('active',TABS[i]===id);});
+  document.querySelectorAll('.mobile-tab').forEach(function(b,i){b.classList.toggle('active',TABS[i]===id);});
+  if(id==='dashboard')renderDash();
+  if(id==='services')renderServices();
+  if(id==='items'){renderItems();sdPopulate('bom-svc');sdPopulate('bom-item');}
+  if(id==='costs'){renderCostRules();sdPopulate('cr-svc');}
+  if(id==='scenario'){sdPopulate('sc-svc');}
+}
+
+// ===================================================================
+// SEARCHABLE DROPDOWN SYSTEM
+// ===================================================================
+// Configs: key → {getItems, getLabel, onSelect, allowClear}
+var SD_CONFIGS={
+  'bom-svc':{
+    getItems:function(){return st.services;},
+    getLabel:function(s){return s.name+' — '+s.category;},
+    onSelect:function(id){
+      var svc=st.services.find(function(s){return s.id===parseInt(id);});
+      if(svc){document.getElementById('bom-svc-input').value=svc.name;document.getElementById('bom-svc-val').value=id;renderBomViewer();}
+    },
+    allowClear:false
+  },
+  'bom-item':{
+    getItems:function(){return st.items;},
+    getLabel:function(i){return i.name+(i.panel?' ['+i.panel+']':'')+' — '+fmtN(i.unit_price);},
+    onSelect:function(id){
+      var item=st.items.find(function(i){return i.id===parseInt(id);});
+      if(item){document.getElementById('bom-item-input').value=item.name;document.getElementById('bom-item-val').value=id;previewBomLine();}
+    },
+    allowClear:false
+  },
+  'cr-svc':{
+    getItems:function(){
+      var all=[{id:'',name:'All tests (global default)',category:''}];
+      return all.concat(st.services);
+    },
+    getLabel:function(s){return s.id===''?s.name:s.name+' — '+s.category;},
+    onSelect:function(id){
+      document.getElementById('cr-svc-val').value=id;
+      var svc=id?st.services.find(function(s){return s.id===parseInt(id);}):null;
+      document.getElementById('cr-svc-input').value=svc?svc.name:'All tests (global default)';
+    },
+    allowClear:true
+  },
+  'sc-svc':{
+    getItems:function(){return st.services;},
+    getLabel:function(s){return s.name+' — '+fmtN(s.price);},
+    onSelect:function(id){
+      var svc=st.services.find(function(s){return s.id===parseInt(id);});
+      if(svc){document.getElementById('sc-svc-input').value=svc.name;document.getElementById('sc-svc-val').value=id;loadScenario();}
+    },
+    allowClear:false
+  }
+};
+function sdPopulate(key){
+  var cfg=SD_CONFIGS[key];if(!cfg)return;
+  var dd=document.getElementById(key+'-dd');
+  var q=(document.getElementById(key+'-input').value||'').toLowerCase();
+  var items=cfg.getItems().filter(function(i){return !q||cfg.getLabel(i).toLowerCase().includes(q);});
+  if(items.length===0){dd.innerHTML='<div class="sd-empty">No results</div>';return;}
+  dd.innerHTML=items.slice(0,60).map(function(i){
+    var lbl=esc(cfg.getLabel(i));
+    return '<div class="sd-item" onmousedown="sdSelect(\''+key+'\',\''+i.id+'\')">'+lbl+'</div>';
+  }).join('');
+}
+function sdFilter(key){sdPopulate(key);document.getElementById(key+'-dd').classList.remove('hidden');}
+function sdOpen(key){sdPopulate(key);document.getElementById(key+'-dd').classList.remove('hidden');}
+function sdSelect(key,id){
+  SD_CONFIGS[key].onSelect(id);
+  document.getElementById(key+'-dd').classList.add('hidden');
+}
+function sdClose(key){setTimeout(function(){var dd=document.getElementById(key+'-dd');if(dd)dd.classList.add('hidden');},200);}
+// Close dropdowns on outside click
+document.addEventListener('click',function(e){
+  ['bom-svc','bom-item','cr-svc','sc-svc'].forEach(function(k){
+    var wrap=document.getElementById(k+'-wrap');
+    if(wrap&&!wrap.contains(e.target)){
+      var dd=document.getElementById(k+'-dd');if(dd)dd.classList.add('hidden');
+    }
+  });
+});
+
+// ===================================================================
+// COMPUTE COS
+// ===================================================================
+function computeService(svcId,priceOverride,addlOverride){
+  var svc=st.services.find(function(s){return s.id===svcId;});
+  if(!svc)return null;
+  var price=priceOverride!==undefined?priceOverride:svc.price;
+  var bomLines=st.bom.filter(function(b){return b.service_id===svcId;});
+  var directCOS=bomLines.reduce(function(acc,b){
+    var item=st.items.find(function(i){return i.id===b.item_id;});
+    return acc+(item?item.unit_price*b.quantity:0);
+  },0);
+  if(svc.outsourced&&directCOS===0&&svc.outsource_amt>0)directCOS=svc.outsource_amt;
+  var addlCOS;
+  if(addlOverride!==undefined&&addlOverride!==null&&addlOverride!==''){
+    addlCOS=parseFloat(addlOverride)||0;
+  }else{
+    addlCOS=st.costRules.reduce(function(acc,r){
+      if(r.service_id&&r.service_id!==svcId)return acc;
+      return acc+(r.type==='pct'?price*(r.value/100):r.value);
+    },0);
+  }
+  var totalCOS=directCOS+addlCOS;
+  var grossProfit=price-totalCOS;
+  var grossMargin=price>0?(grossProfit/price)*100:0;
+  return{svc:svc,price:price,directCOS:directCOS,addlCOS:addlCOS,totalCOS:totalCOS,grossMargin:grossMargin,bomLines:bomLines};
+}
+
+// ===================================================================
+// DASHBOARD
+// ===================================================================
+var dashChart=null,catChart=null;
+function renderDash(){
+  var filterCat=document.getElementById('dash-cat-filter').value;
+  var svcs=filterCat?st.services.filter(function(s){return s.category===filterCat;}):st.services;
+  var target=st.targetMargin;
+  var computed=svcs.map(function(s){return computeService(s.id);}).filter(Boolean);
+  var total=computed.length;
+  var withBOM=computed.filter(function(c){return c.bomLines.length>0||c.svc.outsource_amt>0;}).length;
+  var aboveTarget=computed.filter(function(c){return c.grossMargin>=target;}).length;
+  var avgPrice=total>0?computed.reduce(function(a,c){return a+c.price;},0)/total:0;
+  document.getElementById('dash-metrics').innerHTML=[
+    mCard('Total tests','mv-orange',total,'catalogued services'),
+    mCard('Avg selling price','mv-orange',fmtN(avgPrice),'across filtered tests'),
+    mCard('Above margin target','mv-green',aboveTarget+'/'+total,'target: '+pct(target)+' gross margin'),
+    mCard('BOM coverage','mv-amber',withBOM,'tests with COS defined')
+  ].join('');
+  var top50=computed.slice(0,50);
+  var tbl='<div class="tbl-wrap"><table class="alt"><thead><tr><th>Test</th><th>Cat</th><th class="td-r">Price</th><th class="td-r">COS</th><th>Margin</th><th></th></tr></thead><tbody>';
+  top50.forEach(function(c){
+    var mc=mC(c.grossMargin,target),bc=mBC(c.grossMargin,target),pf=Math.min(100,Math.max(0,c.grossMargin)).toFixed(1);
+    tbl+='<tr><td style="color:var(--ink);font-weight:500;max-width:180px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(c.svc.name)+'</td>';
+    tbl+='<td><span class="tag tcat" style="font-size:9px">'+esc(c.svc.category)+'</span></td>';
+    tbl+='<td class="td-r" style="color:var(--sd-orange3);font-weight:600">'+fmtN(c.price)+'</td>';
+    tbl+='<td class="td-r">'+fmtN(c.totalCOS)+'</td>';
+    tbl+='<td style="min-width:90px"><div style="display:flex;align-items:center;gap:5px"><span style="font-size:11.5px;font-weight:600;color:'+mc+';min-width:38px">'+pct(c.grossMargin)+'</span><div class="mbar" style="flex:1"><div class="mfill '+bc+'" style="width:'+pf+'%"></div></div></div></td>';
+    tbl+='<td><button class="btn btn-xs btn-ghost" onclick="openScenarioFor('+c.svc.id+')">⚡</button></td></tr>';
+  });
+  tbl+='</tbody></table></div>';
+  if(computed.length>50)tbl+='<div style="font-size:11px;color:var(--ink3);padding:6px 0;text-align:center">Showing 50 of '+computed.length+'</div>';
+  document.getElementById('dash-table').innerHTML=tbl;
+  var alerts=computed.filter(function(c){return c.grossMargin<target&&c.directCOS>0;}).sort(function(a,b){return a.grossMargin-b.grossMargin;}).slice(0,8);
+  document.getElementById('dash-alerts').innerHTML=alerts.length===0
+    ?'<div class="empty" style="padding:14px"><div class="empty-icon">✅</div><div class="empty-title">No margin alerts</div><div>All BOM-costed tests meet the target</div></div>'
+    :alerts.map(function(c){return'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);gap:8px"><div style="flex:1;font-size:11.5px;color:var(--ink2);font-weight:500">'+esc(c.svc.name)+'</div><span style="font-size:13px;font-weight:700;color:var(--red)">'+pct(c.grossMargin)+'</span><button class="btn btn-xs btn-ghost" onclick="openScenarioFor('+c.svc.id+')">Fix →</button></div>';}).join('');
+  document.getElementById('dash-alert-ct').textContent=alerts.length?alerts.length+' below target':'';
+  var top20=computed.sort(function(a,b){return b.price-a.price;}).slice(0,20);
+  if(dashChart)dashChart.destroy();
+  var ctx=document.getElementById('margin-chart').getContext('2d');
+  dashChart=new Chart(ctx,{type:'bar',data:{labels:top20.map(function(c){return c.svc.name.length>16?c.svc.name.slice(0,16)+'…':c.svc.name;}),datasets:[{label:'Gross margin %',data:top20.map(function(c){return+c.grossMargin.toFixed(1);}),backgroundColor:top20.map(function(c){return c.grossMargin>=target?'rgba(34,197,94,.7)':c.grossMargin>=target*.7?'rgba(245,166,35,.7)':'rgba(248,113,113,.7)';}),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6E82A8',font:{size:9}},grid:{display:false},border:{color:'#1A2B4A'}},y:{ticks:{color:'#6E82A8',callback:function(v){return v+'%';}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'#1A2B4A'}}}}});
+  var catC={};st.services.forEach(function(s){catC[s.category]=(catC[s.category]||0)+1;});
+  var cats=Object.keys(catC);
+  var colors=['#E8520A','#22C55E','#60A5FA','#F5A623','#C084FC'];
+  if(catChart)catChart.destroy();
+  var ctx2=document.getElementById('cat-chart').getContext('2d');
+  catChart=new Chart(ctx2,{type:'doughnut',data:{labels:cats,datasets:[{data:cats.map(function(c){return catC[c];}),backgroundColor:colors.slice(0,cats.length),borderWidth:1,borderColor:'rgba(0,0,0,.3)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#B8C4DC',font:{size:10},boxWidth:12,padding:6}}}}});
+}
+function mCard(label,cls,val,sub){return'<div class="metric"><div class="metric-label">'+label+'</div><div class="metric-value '+cls+'">'+val+'</div><div class="metric-sub">'+sub+'</div></div>';}
+
+// ===================================================================
+// SERVICES TAB
+// ===================================================================
+function renderServices(){
+  var q=(document.getElementById('svc-search').value||'').toLowerCase();
+  var cat=document.getElementById('svc-cat-filter').value;
+  var out=document.getElementById('svc-outsource-filter').value;
+  var filtered=st.services.filter(function(s){
+    if(q&&!s.name.toLowerCase().includes(q))return false;
+    if(cat&&s.category!==cat)return false;
+    if(out==='yes'&&!s.outsourced)return false;
+    if(out==='no'&&s.outsourced)return false;
+    return true;
+  });
+  document.getElementById('svc-count-label').textContent=filtered.length+' tests';
+  document.getElementById('svc-total-label').textContent='Sum: '+fmtN(filtered.reduce(function(a,s){return a+s.price;},0));
+  var html='<div class="tbl-wrap"><table class="alt"><thead><tr><th>#</th><th>Test name</th><th>Category</th><th>Sample</th><th class="td-r">Price</th><th class="td-c">Type</th><th></th></tr></thead><tbody>';
+  filtered.forEach(function(s){
+    var bc=st.bom.filter(function(b){return b.service_id===s.id;}).length;
+    html+='<tr><td style="color:var(--ink4);font-size:10.5px">'+s.id+'</td>';
+    html+='<td style="color:var(--ink);font-weight:500;max-width:200px">'+esc(s.name)+'</td>';
+    html+='<td><span class="tag tcat" style="font-size:9px">'+esc(s.category)+'</span></td>';
+    html+='<td style="color:var(--ink3);font-size:11px">'+esc(s.sample||'—')+'</td>';
+    html+='<td class="td-r" style="color:var(--sd-orange3);font-weight:600">'+fmtN(s.price)+'</td>';
+    html+='<td class="td-c"><span class="tag '+(s.outsourced?'toa':'tg')+'">'+(s.outsourced?'OUT':'IN')+'</span></td>';
+    html+='<td><div style="display:flex;gap:3px"><button class="btn btn-xs btn-ghost" onclick="editSvc('+s.id+')">✏️</button><button class="btn btn-xs btn-ghost" onclick="openScenarioFor('+s.id+')">⚡</button><button class="btn btn-xs btn-ghost" onclick="deleteSvc('+s.id+')" style="color:var(--red)">🗑</button></div></td></tr>';
+  });
+  html+='</tbody></table></div>';
+  document.getElementById('svc-table').innerHTML=html;
+}
+function openServiceModal(id){
+  document.getElementById('svc-modal').classList.remove('hidden');
+  document.getElementById('svc-modal-id').value=id||'';
+  if(id){
+    var s=st.services.find(function(x){return x.id===id;});
+    document.getElementById('svc-modal-title').textContent='Edit Test';
+    document.getElementById('svc-modal-sub').textContent='Update test details';
+    document.getElementById('sm-name').value=s.name;
+    document.getElementById('sm-cat').value=s.category;
+    document.getElementById('sm-subcat').value=subCat(s.category)||'';
+    document.getElementById('sm-price').value=s.price;
+    document.getElementById('sm-sample').value=s.sample||'';
+    document.getElementById('sm-outsourced').value=s.outsourced?'true':'false';
+    document.getElementById('sm-outsource-amt').value=s.outsource_amt||'';
+  }else{
+    document.getElementById('svc-modal-title').textContent='Add Test / Service';
+    document.getElementById('svc-modal-sub').textContent='Enter test details and pricing';
+    ['sm-name','sm-price','sm-sample','sm-outsource-amt'].forEach(function(id){document.getElementById(id).value='';});
+    document.getElementById('sm-outsourced').value='false';
+    document.getElementById('sm-subcat').value='';
+  }
+}
+function closeSvcModal(e){if(!e||e.target.id==='svc-modal')document.getElementById('svc-modal').classList.add('hidden');}
+function editSvc(id){openServiceModal(id);}
+function saveSvcModal(){
+  var id=document.getElementById('svc-modal-id').value;
+  var name=document.getElementById('sm-name').value.trim();
+  var price=parseFloat(document.getElementById('sm-price').value)||0;
+  var mainC=document.getElementById('sm-cat').value;
+  var subC=document.getElementById('sm-subcat').value;
+  var cat=subC&&mainC==='PATHOLOGY'?subC:mainC;
+  var sample=document.getElementById('sm-sample').value.trim();
+  var out=document.getElementById('sm-outsourced').value==='true';
+  var outAmt=parseFloat(document.getElementById('sm-outsource-amt').value)||0;
+  if(!name){toast('Test name required.');return;}
+  if(id){
+    var s=st.services.find(function(x){return x.id===parseInt(id);});
+    if(s){s.name=name;s.price=price;s.category=cat;s.sample=sample;s.outsourced=out;s.outsource_amt=outAmt;}
+  }else{
+    st.services.push({id:st.nextSvcId++,name:name,price:price,category:cat,sample:sample,outsourced:out,outsource_amt:outAmt});
+  }
+  save();document.getElementById('svc-modal').classList.add('hidden');toast('Test saved');renderServices();
+}
+function deleteSvc(id){
+  if(!confirm('Delete this test?'))return;
+  st.services=st.services.filter(function(s){return s.id!==id;});
+  st.bom=st.bom.filter(function(b){return b.service_id!==id;});
+  save();renderServices();toast('Test deleted');
+}
+
+// ===================================================================
+// CSV UPLOAD
+// ===================================================================
+function dzOver(e,id){e.preventDefault();document.getElementById(id).classList.add('drag');}
+function dzLeave(id){document.getElementById(id).classList.remove('drag');}
+function dzDrop(e,type){e.preventDefault();document.querySelectorAll('.drop-zone').forEach(function(d){d.classList.remove('drag');});var f=e.dataTransfer.files[0];if(f)readCSV(f,type);}
+function handleCSV(e,type){var f=e.target.files[0];if(f)readCSV(f,type);e.target.value='';}
+function readCSV(f,type){var r=new FileReader();r.onload=function(e){importCSV(e.target.result,type);};r.readAsText(f);}
+function parseCSV(text){
+  var lines=text.trim().split(/\r?\n/);if(lines.length<2)return[];
+  var headers=lines[0].split(',').map(function(h){return h.trim().replace(/^"|"$/g,'');});
+  return lines.slice(1).filter(function(l){return l.trim();}).map(function(line){
+    var vals=line.split(',').map(function(v){return v.trim().replace(/^"|"$/g,'');});
+    var obj={};headers.forEach(function(h,i){obj[h]=vals[i]||'';});return obj;
+  });
+}
+function importCSV(text,type){
+  var rows=parseCSV(text),added=0,errors=[];
+  if(type==='svc'){
+    rows.forEach(function(r,i){
+      var name=(r.name||r.TEST_NAME||r['Test Name']||'').trim();
+      var price=parseFloat(r.price||r.selling_price||r.PRICE||0);
+      if(!name){errors.push('Row '+(i+2)+': missing name');return;}
+      var ex=st.services.find(function(s){return s.name.toLowerCase()===name.toLowerCase();});
+      var cat=(r.category||r.CATEGORY||'PATHOLOGY').trim().toUpperCase();
+      var mapped=SUB_TO_MAIN[cat]||'PATHOLOGY';
+      if(ex){
+        if(price>0)ex.price=price;
+        ex.category=mapped;
+        if(r.sample)ex.sample=r.sample;
+        if(r.outsourced)ex.outsourced=r.outsourced.toLowerCase()==='yes'||r.outsourced==='true';
+        if(r.outsource_amt)ex.outsource_amt=parseFloat(r.outsource_amt)||0;
+      }else{
+        st.services.push({id:st.nextSvcId++,name:name,price:price,category:mapped,sample:r.sample||'',outsourced:r.outsourced==='yes'||r.outsourced==='true',outsource_amt:parseFloat(r.outsource_amt)||0});
+      }
+      added++;
+    });
+  }
+  save();renderServices();
+  document.getElementById('upload-svc-preview').innerHTML='<div class="alert '+(errors.length?'al-w':'al-o')+'">Imported/updated <strong>'+added+'</strong> tests.'+(errors.length?' Issues: '+errors.slice(0,2).join('; '):'')+'</div>';
+  toast('Imported '+added+' records');
+}
+function dlTemplate(type){
+  var content='name,price,category,sample,outsourced,outsource_amt\nFull Blood Count,1600,PATHOLOGY,BLOOD,No,0\nChest (PA) XRAY,4000,RADIOLOGY,,No,0\nAbdominal Scan,4000,SONOGRAPHY,,No,0\n';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv'}));a.download='sd_tests_template.csv';a.click();toast('Template downloaded');
+}
+
+// ===================================================================
+// ITEMS TAB
+// ===================================================================
+var im_manual=false;
+function calcUnitPrice(){
+  if(im_manual)return;
+  var pp=parseFloat(document.getElementById('im-pack-price').value)||0;
+  var pq=parseFloat(document.getElementById('im-pack-qty').value)||1;
+  if(pp>0&&pq>0)document.getElementById('im-unit-price').value=(pp/pq).toFixed(4);
+}
+function renderItems(){
+  var q=(document.getElementById('item-search').value||'').toLowerCase();
+  var filtered=st.items.filter(function(i){return!q||i.name.toLowerCase().includes(q)||(i.panel&&i.panel.toLowerCase().includes(q));});
+  document.getElementById('item-count').textContent='('+filtered.length+')';
+  var html='<div class="tbl-wrap"><table class="alt"><thead><tr><th>Name</th><th>Panel</th><th class="td-r">Pack ₦</th><th class="td-r">Qty/Pack</th><th class="td-r">Unit ₦</th><th></th></tr></thead><tbody>';
+  filtered.forEach(function(i){
+    html+='<tr><td style="color:var(--ink);font-weight:500">'+esc(i.name)+'</td>';
+    html+='<td style="font-size:11px;color:var(--ink3)">'+esc(i.panel||'—')+'</td>';
+    html+='<td class="td-r" style="font-size:11.5px">'+((i.pack_price||0)>0?fmtN(i.pack_price):'—')+'</td>';
+    html+='<td class="td-r" style="font-size:11.5px">'+((i.pack_qty||1)>1?i.pack_qty:'—')+'</td>';
+    html+='<td class="td-r" style="color:var(--sd-orange3);font-weight:600">'+fmtN(i.unit_price)+'</td>';
+    html+='<td><div style="display:flex;gap:3px"><button class="btn btn-xs btn-ghost" onclick="editItem('+i.id+')">✏️</button><button class="btn btn-xs btn-ghost" onclick="deleteItem('+i.id+')" style="color:var(--red)">🗑</button></div></td></tr>';
+  });
+  html+='</tbody></table></div>';
+  document.getElementById('item-table').innerHTML=html;
+}
+function openItemModal(id){
+  im_manual=false;
+  document.getElementById('item-modal').classList.remove('hidden');
+  document.getElementById('item-modal-id').value=id||'';
+  if(id){
+    var i=st.items.find(function(x){return x.id===id;});
+    document.getElementById('item-modal-title').textContent='Edit Item';
+    document.getElementById('im-name').value=i.name;
+    document.getElementById('im-panel').value=i.panel||'';
+    document.getElementById('im-pack-price').value=i.pack_price||'';
+    document.getElementById('im-pack-qty').value=i.pack_qty||'';
+    document.getElementById('im-unit-price').value=i.unit_price||'';
+  }else{
+    document.getElementById('item-modal-title').textContent='Add Reagent / Consumable';
+    ['im-name','im-panel','im-pack-price','im-pack-qty','im-unit-price'].forEach(function(x){document.getElementById(x).value='';});
+  }
+}
+function closeItemModal(e){if(!e||e.target.id==='item-modal')document.getElementById('item-modal').classList.add('hidden');}
+function editItem(id){openItemModal(id);}
+function saveItemModal(){
+  var id=document.getElementById('item-modal-id').value;
+  var name=document.getElementById('im-name').value.trim();
+  var panel=document.getElementById('im-panel').value.trim();
+  var packPrice=parseFloat(document.getElementById('im-pack-price').value)||0;
+  var packQty=parseFloat(document.getElementById('im-pack-qty').value)||1;
+  var unitPrice=parseFloat(document.getElementById('im-unit-price').value)||(packPrice>0&&packQty>0?packPrice/packQty:0);
+  if(!name){toast('Item name required.');return;}
+  if(id){
+    var i=st.items.find(function(x){return x.id===parseInt(id);});
+    if(i){i.name=name;i.panel=panel;i.pack_price=packPrice;i.pack_qty=packQty;i.unit_price=unitPrice;}
+  }else{
+    st.items.push({id:st.nextItemId++,name:name,panel:panel,unit_price:unitPrice,pack_price:packPrice,pack_qty:packQty});
+  }
+  save();document.getElementById('item-modal').classList.add('hidden');renderItems();
+  sdPopulate('bom-item');toast('Item saved');
+}
+function deleteItem(id){
+  if(!confirm('Delete this item? BOM lines using it will also be removed.'))return;
+  st.items=st.items.filter(function(i){return i.id!==id;});
+  st.bom=st.bom.filter(function(b){return b.item_id!==id;});
+  save();renderItems();sdPopulate('bom-item');toast('Item deleted');
+}
+
+// ===================================================================
+// BOM
+// ===================================================================
+function previewBomLine(){
+  var sId=parseInt(document.getElementById('bom-svc-val').value);
+  var iId=parseInt(document.getElementById('bom-item-val').value);
+  var qty=parseFloat(document.getElementById('bom-qty').value)||1;
+  if(!iId){document.getElementById('bom-preview').innerHTML='';return;}
+  var item=st.items.find(function(i){return i.id===iId;});
+  if(item)document.getElementById('bom-preview').innerHTML='<div class="alert al-i">Line cost: <strong>'+fmtN(item.unit_price*qty)+'</strong> ('+qty+' × '+fmtN(item.unit_price)+')</div>';
+}
+function addBomLine(){
+  var sId=parseInt(document.getElementById('bom-svc-val').value);
+  var iId=parseInt(document.getElementById('bom-item-val').value);
+  var qty=parseFloat(document.getElementById('bom-qty').value)||1;
+  var unit=document.getElementById('bom-unit').value.trim()||'each';
+  if(!sId||!iId){toast('Select a test and reagent first.');return;}
+  var ex=st.bom.find(function(b){return b.service_id===sId&&b.item_id===iId;});
+  if(ex){ex.quantity=qty;ex.unit=unit;}
+  else st.bom.push({id:Date.now(),service_id:sId,item_id:iId,quantity:qty,unit:unit});
+  save();renderBomViewer();document.getElementById('bom-preview').innerHTML='<div class="alert al-o">BOM line saved.</div>';toast('BOM updated');
+}
+function renderBomViewer(){
+  var sId=parseInt(document.getElementById('bom-svc-val').value);
+  var el=document.getElementById('bom-viewer'),meta=document.getElementById('bom-viewer-meta');
+  if(!sId){el.innerHTML='<div class="empty"><div class="empty-icon">🧪</div><div class="empty-title">Select a test on the left</div><div>BOM lines appear automatically</div></div>';meta.textContent='';return;}
+  var svc=st.services.find(function(s){return s.id===sId;});
+  var lines=st.bom.filter(function(b){return b.service_id===sId;});
+  var total=lines.reduce(function(a,b){var i=st.items.find(function(x){return x.id===b.item_id;});return a+(i?i.unit_price*b.quantity:0);},0);
+  meta.textContent=svc?esc(svc.name):'';
+  if(lines.length===0){el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-title">No BOM lines yet</div><div>Add reagents using the form on the left</div></div>';return;}
+  var html=lines.map(function(b){
+    var i=st.items.find(function(x){return x.id===b.item_id;});
+    var lc=i?i.unit_price*b.quantity:0;
+    return'<div class="bom-line"><div class="bom-item"><strong>'+esc(i?i.name:'?')+'</strong><br><span style="font-size:11px;color:var(--ink3)">'+b.quantity+' '+esc(b.unit)+' × '+fmtN(i?i.unit_price:0)+'</span></div><div style="display:flex;align-items:center;gap:5px"><div class="bom-cost">'+fmtN(lc)+'</div><button class="btn btn-xs btn-ghost" style="color:var(--red)" onclick="removeBomLine('+b.id+')">✕</button></div></div>';
+  }).join('');
+  html+='<div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border2);margin-top:4px"><strong style="color:var(--ink)">Total direct COS</strong><strong style="color:var(--sd-orange3)">'+fmtN(total)+'</strong></div>';
+  if(svc){
+    var c=computeService(sId);
+    if(c)html+='<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--border);font-size:11px"><span style="color:var(--ink3)">Gross margin at ₦'+fmtN(svc.price)+'</span><span style="color:'+mC(c.grossMargin,st.targetMargin)+';font-weight:700">'+pct(c.grossMargin)+'</span></div>';
+  }
+  el.innerHTML=html;
+}
+function removeBomLine(id){
+  st.bom=st.bom.filter(function(b){return b.id!==id;});
+  save();renderBomViewer();toast('BOM line removed');
+}
+
+// ===================================================================
+// COST RULES
+// ===================================================================
+function toggleCRInput(){
+  var t=document.getElementById('cr-type').value;
+  document.getElementById('cr-val-label').textContent=t==='pct'?'Percentage (%)':'Flat amount (₦)';
+}
+function addCostRule(){
+  var name=document.getElementById('cr-name').value.trim();
+  var sId=document.getElementById('cr-svc-val').value;
+  var type=document.getElementById('cr-type').value;
+  var val=parseFloat(document.getElementById('cr-val').value)||0;
+  var notes=document.getElementById('cr-notes').value.trim();
+  if(!name){toast('Rule name required.');return;}
+  st.costRules.push({id:Date.now(),name:name,service_id:sId?parseInt(sId):null,type:type,value:val,notes:notes});
+  save();renderCostRules();
+  document.getElementById('cr-name').value='';document.getElementById('cr-val').value='';document.getElementById('cr-notes').value='';
+  document.getElementById('cr-svc-input').value='';document.getElementById('cr-svc-val').value='';
+  toast('Cost rule saved');
+}
+function renderCostRules(){
+  sdPopulate('cr-svc');
+  if(st.costRules.length===0){
+    document.getElementById('cr-list').innerHTML='<div class="empty"><div class="empty-icon">📐</div><div class="empty-title">No rules yet</div><div>Add COS rules on the left</div></div>';return;
+  }
+  document.getElementById('cr-list').innerHTML=st.costRules.map(function(r){
+    var svcName=r.service_id?st.services.find(function(s){return s.id===r.service_id;}):null;
+    return'<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)"><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--ink)">'+esc(r.name)+'</div><div style="font-size:11px;color:var(--ink3);margin-top:2px">'+(svcName?esc(svcName.name):'Global — all tests')+' · '+(r.type==='pct'?r.value+'% of price':fmtN(r.value)+' flat')+(r.notes?' · '+esc(r.notes):'')+'</div></div><button class="btn btn-xs btn-ghost" style="color:var(--red)" onclick="deleteRule('+r.id+')">✕</button></div>';
+  }).join('');
+}
+function deleteRule(id){st.costRules=st.costRules.filter(function(r){return r.id!==id;});save();renderCostRules();toast('Rule deleted');}
+
+// ===================================================================
+// SCENARIO BUILDER
+// ===================================================================
+var scChart=null;
+function openScenarioFor(id){
+  goTab('scenario');
+  setTimeout(function(){
+    var svc=st.services.find(function(s){return s.id===id;});
+    if(svc){document.getElementById('sc-svc-input').value=svc.name;document.getElementById('sc-svc-val').value=id;loadScenario();}
+  },80);
+}
+function loadScenario(){
+  var sId=parseInt(document.getElementById('sc-svc-val').value);
+  if(!sId){document.getElementById('sc-controls').classList.add('hidden');document.getElementById('sc-bom-card').style.display='none';document.getElementById('sc-result').style.display='none';return;}
+  var svc=st.services.find(function(s){return s.id===sId;});
+  if(!svc)return;
+  document.getElementById('sc-controls').classList.remove('hidden');
+  document.getElementById('sc-price').value=svc.price;
+  document.getElementById('sc-orig-price').textContent='Catalogue price: '+fmtN(svc.price);
+  calcScenario();
+}
+function calcScenario(){
+  var sId=parseInt(document.getElementById('sc-svc-val').value);if(!sId)return;
+  var price=parseFloat(document.getElementById('sc-price').value)||0;
+  var addlStr=document.getElementById('sc-addl').value;
+  var addl=addlStr!==''?parseFloat(addlStr):undefined;
+  var target=parseFloat(document.getElementById('sc-target').value)||30;
+  st.targetMargin=target;
+  var c=computeService(sId,price,addl);if(!c)return;
+  document.getElementById('sc-bom-card').style.display='block';
+  document.getElementById('sc-bom-list').innerHTML=c.bomLines.length===0
+    ?'<div style="font-size:12px;color:var(--ink3);padding:8px 0">No BOM defined for this test.</div>'
+    :c.bomLines.map(function(b){var i=st.items.find(function(x){return x.id===b.item_id;});var lc=i?i.unit_price*b.quantity:0;return'<div class="bom-line"><div class="bom-item"><strong>'+esc(i?i.name:'?')+'</strong><br><span style="font-size:11px;color:var(--ink3)">'+b.quantity+' '+esc(b.unit)+' × '+fmtN(i?i.unit_price:0)+'</span></div><div class="bom-cost">'+fmtN(lc)+'</div></div>';}).join('');
+  document.getElementById('sc-bom-total').textContent='Direct COS: '+fmtN(c.directCOS);
+  var profit=price-c.totalCOS,mc=mC(c.grossMargin,target);
+  document.getElementById('sc-panel').innerHTML=[
+    sRow('Selling price',fmtN(price),'var(--sd-orange3)'),
+    sRow('Less: Direct COS (BOM)','− '+fmtN(c.directCOS),'var(--red)'),
+    sRow('Less: Additional COS','− '+fmtN(c.addlCOS),'var(--red)'),
+    sRow('Total COS',fmtN(c.totalCOS),'var(--red)'),
+    sRow('Gross profit',fmtN(profit),profit>=0?'var(--green)':'var(--red)'),
+    '<div class="sc-row" style="padding:10px 0 0"><div class="sc-lbl" style="font-size:14px;font-weight:700;color:var(--ink)">Gross margin</div><div style="font-size:22px;font-weight:800;color:'+mc+'">'+pct(c.grossMargin)+'</div></div>'
+  ].join('');
+  var sug=c.totalCOS/(1-target/100);
+  document.getElementById('sc-price-hint').innerHTML='<div class="alert '+(c.grossMargin>=target?'al-o':'al-w')+'" style="margin-top:8px">'+(c.grossMargin<target?'Below target. Min price for '+pct(target)+': <strong style="color:var(--sd-orange3)">'+fmtN(sug)+'</strong>.':'✅ Meets the '+pct(target)+' margin target.')+'</div>';
+  if(scChart)scChart.destroy();
+  var ctx=document.getElementById('sc-chart').getContext('2d');
+  scChart=new Chart(ctx,{type:'bar',data:{labels:['Direct COS','Additional COS','Gross profit'],datasets:[{data:[+c.directCOS.toFixed(0),+c.addlCOS.toFixed(0),+Math.max(0,profit).toFixed(0)],backgroundColor:['rgba(96,165,250,.75)','rgba(245,166,35,.75)',c.grossMargin>=target?'rgba(34,197,94,.75)':'rgba(248,113,113,.75)'],borderRadius:4,label:'₦'}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{color:'#6E82A8',callback:function(v){return'₦'+v.toLocaleString();}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'#1A2B4A'}},y:{ticks:{color:'#B8C4DC'},grid:{display:false},border:{color:'#1A2B4A'}}}}});
+  var snaps=st.snapshots.filter(function(s){return s.service_id===sId;}).slice(0,5);
+  document.getElementById('sc-history').innerHTML=snaps.length===0
+    ?'<div style="font-size:12px;color:var(--ink3);padding:8px 0">No snapshots saved yet.</div>'
+    :snaps.map(function(s){return'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;gap:8px"><span style="color:var(--sd-orange3);font-weight:600">'+fmtN(s.selling_price)+'</span><span style="color:var(--ink3)">COS: '+fmtN(s.total_cos)+'</span><span style="color:'+(s.gross_margin_pct>=target?'var(--green)':'var(--red)')+'">'+pct(s.gross_margin_pct)+'</span><span style="color:var(--ink3)">'+new Date(s.created_at).toLocaleDateString()+'</span></div>';}).join('');
+  document.getElementById('sc-result').style.display='block';
+}
+function sRow(label,val,color){return'<div class="sc-row"><div class="sc-lbl">'+label+'</div><div style="font-size:14px;font-weight:600;min-width:110px;text-align:right;color:'+color+'">'+val+'</div></div>';}
+function saveSnapshot(){
+  var sId=parseInt(document.getElementById('sc-svc-val').value);if(!sId){toast('Select a test first.');return;}
+  var price=parseFloat(document.getElementById('sc-price').value)||0;
+  var addlStr=document.getElementById('sc-addl').value;
+  var addl=addlStr!==''?parseFloat(addlStr):undefined;
+  var c=computeService(sId,price,addl);if(!c)return;
+  st.snapshots.unshift({id:Date.now(),service_id:sId,service_name:c.svc.name,selling_price:price,direct_cos:c.directCOS,additional_cos:c.addlCOS,total_cos:c.totalCOS,gross_margin_pct:+c.grossMargin.toFixed(4),created_at:new Date().toISOString()});
+  if(st.snapshots.length>200)st.snapshots=st.snapshots.slice(0,200);
+  save();calcScenario();toast('Snapshot saved');
+}
+
+// ===================================================================
+// INIT
+// ===================================================================
+(function(){renderDash();})();
+</script>
+</body>
+</html>
